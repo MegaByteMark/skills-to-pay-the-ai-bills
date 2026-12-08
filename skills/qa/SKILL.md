@@ -4,7 +4,7 @@ description: 'QA (Quality Assurance) persona — isolated-worktree audits, adver
 license: MIT
 metadata:
   author: MegaByteMark
-  version: 2.1.1
+  version: 2.1.2
 user-invocable: true
 argument-hint: "<context>  # e.g. 'audit this change for coverage + security gaps' | 'release-gate regression sweep' | 'mutation-gate'"
 ---
@@ -685,10 +685,10 @@ Deliver extreme conciseness in chat. Follow ISO 24495-1:2023 plain-language prin
 <!-- END CONTRACT: brevity -->
 
 
-<!-- BEGIN CONTRACT: agent-handoff @ 2.1.0 (canonical: swe) -->
+<!-- BEGIN CONTRACT: agent-handoff @ 2.2.0 (canonical: swe) -->
 ## Contract — agent-handoff
 
-Every persona→subagent spawn passes context. Two modes exist, serving opposite purposes. The choice is principled, not arbitrary.
+Every persona→section handoff passes context. Two packet modes exist, serving opposite purposes. The choice is principled, not arbitrary.
 
 ### Spawn Mechanics
 
@@ -706,6 +706,18 @@ Nothing else. NEVER include parent conversation history, intermediate reasoning,
 > **Use Enriched (bag) when the section's output benefits from parent context that isn't yet persisted to repo artefacts** — Change Proposal creation, teaching, remediation, any spawn where the parent holds in-context knowledge that improves output and won't survive a clean-context handoff.
 
 Criterion: *does parent context taint or enrich?*
+
+### Delivery: Root Spawn vs Parent Delegation
+
+`[Handoff: Mode]` classifies the packet (Clean vs Enriched). Delivery is a separate runtime decision: how the packet reaches the section's executor.
+
+- **Root Spawn (default):** the persona executes as the top-level persona and the harness permits nested subagent spawning → spawn a child subagent whose prompt is the packet, exactly as constructed under Spawn Mechanics.
+- **Parent Delegation:** the persona itself is executing as a subagent — its own invocation arrived as a handoff packet from a parent orchestrator — or the harness/developer declares nested subagent spawning prohibited → do NOT spawn. Emit a **Parent Delegation Request**: the identical packet (declaration line, section verbatim, declared items) addressed to the parent orchestrator, then HALT/yield. The parent runs the section in its own context and returns the section's output; the requesting persona consumes that output as if it had spawned.
+
+Rules:
+- Detection is declarative, never attempt-and-fallback: decide from the persona's own invocation origin plus any explicit harness constraint or developer declaration. A failed spawn attempt is not a delegation signal — HALT with the failure instead.
+- The Parent Delegation Request adds no packet fields and changes no mode semantics: Clean stays Clean, Enriched stays Enriched. Transport differs; trust and content do not.
+- The section's consume-side declaration is unchanged — it cannot tell spawn from delegation and must not need to.
 
 ### Clean Mode `[Handoff: Clean]`
 
@@ -785,6 +797,7 @@ Accepted: prior review ledger, review scope (baseline from round N-1), persona d
 | Undeclared field in bag (not in either party's schema) | HALT: persona is passing context the section didn't agree to accept — contract violation |
 | Type mismatch (e.g. array expected, string received) | HALT: malformed declaration |
 | Bag entirely absent when Enriched mode declared | Section's stated whole-bag fallback fires — not an error, enables headless mode |
+| Nested spawning prohibited, or persona executing as a subagent | Emit a Parent Delegation Request (packet unchanged) and HALT/yield; the parent returns the section's output — not an error |
 
 Key distinction: **absent declared fields are expected** (headless mode, partial context, interactive vs non-interactive). **Undeclared fields are violations** (the persona is bleeding unagreed context into the section — same principle as Clean mode's "NEVER pass parent reasoning").
 
@@ -794,7 +807,7 @@ The persona is the source of truth — it constructs the bag, so it owns the dec
 
 ### Spawn Sites
 
-The following persona→section spawns carry formal `[Handoff: Mode]` declarations:
+The following persona→section spawns carry formal `[Handoff: Mode]` declarations. All listed sites are subject to the Delivery rule — Root Spawn by default, Parent Delegation when the persona executes as a subagent or nested spawning is prohibited:
 
 **Clean mode:**
 - `swe` → `adversarial-review` (PHASE 3; initial Clean + re-review profile)
@@ -812,6 +825,7 @@ The following persona→section spawns carry formal `[Handoff: Mode]` declaratio
 ### Directives
 
 - Every persona that spawns a subagent MUST declare `[Handoff: Clean]` or `[Handoff: Enriched]` at the spawn site. Undeclared spawn sites fail the repo AGENTS.md authoring rules.
+- Delivery: Root Spawn is the default; Parent Delegation applies when the persona itself is a subagent or nested spawning is prohibited (see Delivery). The spawn-site declaration is identical in both cases — only the transport differs.
 - Every section that receives a subagent spawn MUST declare a matching consume block. Missing consume blocks fail compliance.
 - Cross-pair field matching: every field in the persona's declare table MUST appear in the section's accept table. Mismatches fail compliance.
 - `[Handoff: Mode]` token declared in the AGENT-MARKUP contract, owned by this contract.
