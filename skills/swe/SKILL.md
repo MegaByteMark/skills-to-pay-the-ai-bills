@@ -479,7 +479,9 @@ Routine maintenance — [lint/dependency/test/format] cleanup. No structural cha
 ### [Section: Review-Focus]
 
 - **Reversibility:** [One-Way Door | Two-Way Door] — [rollback rationale: how the change is reverted and what makes reversal cheap or costly]
-- **Blast Radius:** User-Facing — [user-visible scope and impact]; Architectural — [Seams, Interfaces, Modules affected]
+- **Blast Radius:** [Insignificant | Minor | Major | Nuclear] – [impact assessment: how the change impacts user-visible or public interfaces and amy architectural impact on Seams, Interfaces, and Modules affected]
+
+*(Reversibility and Blast Radius gauge how much human input is required at review. One-way doors with a Major or Nuclear blast radius need detailed human review.)*
 
 - `path/to/file.ts:112-130` — [what needs reviewer eyes + why]
 - `path/to/file.ts:34` — **Breaking:** [what breaks, what was updated in this Change Proposal]
