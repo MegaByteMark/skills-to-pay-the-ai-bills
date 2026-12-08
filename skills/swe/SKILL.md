@@ -4,7 +4,7 @@ description: 'SWE (Software Engineer) persona — feature development, debugging
 license: MIT
 metadata:
   author: MegaByteMark
-  version: 3.2.0
+  version: 3.2.1
 user-invocable: true
 argument-hint: "<context>  # e.g. 'implement <feature>' | 'implement <feature> --step --guided --max-review-rounds 5' | 'pick up next item from plan [milestone MS-###] [wave N]' | 'debug <issue>' | 'refactor module:src/utils/' | 'review' | 'pr'"
 ---
