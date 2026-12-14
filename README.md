@@ -1,6 +1,6 @@
 # Skills to Pay the AI Bills
 
-A library of 10 self-contained **persona skills** — `SKILL.md` definitions an AI coding agent loads on demand to take on a role: business analyst, architect, engineer, QA, and more. Each persona embeds every workflow and shared contract it needs — no dependency trees, no plumbing skills.
+A library of 10 self-contained **persona skills** — single-file `SKILL.md` definitions an AI coding agent loads on demand to take on a role: business analyst, architect, engineer, QA, and more. Each persona is a short numbered-rules file — self-explanatory, no dependencies, no plumbing skills.
 
 Compatible with **opencode**, **Claude**, and any `.agents`-compatible runtime.
 
@@ -14,14 +14,14 @@ Compatible with **opencode**, **Claude**, and any `.agents`-compatible runtime.
 | System blueprint, data model, ADRs, coding standards, codebase docs, domain glossary | `architect` |
 | UI/UX prototypes, versioned design system, accessibility audit & gate | `designer` |
 | Turn requirements into a backlog: epics, stories, milestones, execution-order roadmap | `po` |
-| Implement a feature, pick up the next planned item, debug, refactor, review, raise a PR | `swe` |
-| Audit test coverage + security on a change; mutation adequacy gate; release-gate regression sweep; close coverage gaps | `qa` |
+| Implement a feature, debug, refactor, review, raise a PR | `swe` |
+| Audit a change — coverage, security/governance, mutation adequacy, regression sweep | `qa` |
 | Independent one-shot audits: security & governance, test coverage, blueprint drift | `auditor` |
 | Cut a release, ship a hotfix, scaffold CI/CD, generate release notes | `devops` |
-| Learn a language or technology; teach the agent a new skill | `teacher` |
+| Learn a language or technology — tutoring with spaced repetition and mastery tracking | `teacher` |
 | Business model canvas, value proposition, competitor analysis, go-to-market | `business-consultant` |
 
-Just ask — the agent sees each installed persona's name + description and loads the right one. Every persona also documents its own slash commands in a `## Commands` table at the top of its file (e.g. `/swe pick up next item from plan`, `/qa release-gate`).
+Just ask — the agent sees each installed persona's name + description and loads the right one. Slash commands live in each persona's frontmatter description (e.g. `/qa release-gate`, `/devops release 1.4.0`).
 
 ---
 
@@ -72,12 +72,19 @@ Personas hand off through artefacts in your repo (`docs/requirements/`, `docs/ar
 
 ---
 
-## Conventions
+## Authoring personas
 
-- **Self-contained:** every persona embeds its workflow sections and shared contracts as demarcated blocks (`<!-- BEGIN SECTION|CONTRACT: name @ version (canonical: persona) -->`).
-- **One canonical home per block:** all other embeddings are byte-identical copies. Edit the canonical home, bump its version, sync every copy (full rule in [`AGENTS.md`](AGENTS.md)).
-- **No Mermaid inside `SKILL.md`:** control flow lives in numbered phases plus a `## Commands` table. Mermaid is welcome in generated artefacts.
-- **Target-repo rules:** to make an agent proactive about using these skills in your own project, copy [`AGENTS.example.md`](AGENTS.example.md) into that repo as `AGENTS.md`.
+A persona is one short, self-explanatory file — no embedded contracts, no external references:
+
+- **Frontmatter:** `name` (must equal the folder name), a command-leading `description` (≤1024 chars), `license: MIT`, and `metadata.version`.
+- **Body:** `# <NAME> Execution Rules` — numbered rules, one per guardrail, dense enough that the whole file stays around 500 tokens. A rule that needs a concept defines it inline.
+- **No Mermaid inside `SKILL.md`** — Mermaid is welcome in generated artefacts.
+
+Changing a persona:
+
+- Bump `metadata.version` — major for breaking changes, minor for features, patch for fixes.
+- Land persona changes only after an **A/B verification gate**: run the same task twice with subagents — the old persona (from git history) vs the new — on identical scratch repos, and document the differences in the PR. The gate has caught real regressions (a lost TDD gate, checkpoint rationalization, vocabulary drift) and confirmed guardrails hold.
+- Branch `feature/<slug>` off `develop`; open PRs into `develop` and reference the issue.
 
 ## License
 
